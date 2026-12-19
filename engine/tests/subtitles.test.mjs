@@ -83,6 +83,8 @@ test('Soft wrapping cannot hide excessive reading speed',()=>{
     const text=format==='srt'?'1234567890\n12345678901':'1234567890\\N12345678901';
     const result=cleanCues([cue('1',0,1050,text)],{format,language:'en',cleanup:false});
     assert.ok(result.warnings[0].issues.some(issue=>issue.startsWith('Reading speed')));
+    assert.equal(result.warnings[0].startMs,0);
+    assert.ok(result.warnings[0].charactersPerSecond > 20);
   }
 });
 test('Wrapping preserves lexical content and uses at most two lines',()=>{

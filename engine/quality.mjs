@@ -60,11 +60,13 @@ export function cleanCues(input, { format='srt', language='auto', cleanup=true, 
     }
     const issues=[];
     if (text.split('\n').length>2 || text.split('\n').some(l=>length(l)>42)) issues.push('Long caption: no reliable word boundary available for further subdivision');
-    if (count/(c.end-c.start)*1000>cps) issues.push(`Reading speed exceeds ${cps} characters/second`);
+    const speed = count/(c.end-c.start)*1000;
+    if (speed>cps) issues.push(`Reading speed exceeds ${cps} characters/second`);
     if (c.end-c.start<833) issues.push('Short display duration');
     if (c.end-c.start>7000 && !c.continuous) issues.push('Long display duration');
     if (c.start<0||c.end>durationMs) issues.push('Outside video timeline');
-    if (issues.length) warnings.push({id:c.id,issues});
+    if (issues.length) warnings.push({id:c.id,issues,
+      ...(speed>cps && Number.isFinite(speed) ? {startMs:c.start,charactersPerSecond:speed} : {})});
   }
   return {cues,changes,warnings};
 }

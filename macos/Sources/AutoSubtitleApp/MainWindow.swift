@@ -125,6 +125,11 @@ struct MainWindow: View {
         .tint(accent).frame(minWidth: 620, idealWidth: 680, minHeight: 540)
         .sheet(isPresented: $model.showModel) { modelSheet }
         .sheet(isPresented: $model.showDiagnostics) { diagnosticsSheet }
+        #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+        .onAppear {
+            if #available(macOS 27.3, *) { SubtitleStatusIntent.owner = model }
+        }
+        #endif
         .task { updates.checkOnLaunch() }
         .onChange(of: model.busy || model.diagnosticBusy) { _, value in updates.busy = value }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AutoSubtitleCheckForUpdates"))) { _ in updates.checkForUpdates() }
