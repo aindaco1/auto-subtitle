@@ -206,3 +206,13 @@ Generation-quality acceptance remains open: the selective repair pass reduces th
 5. A real user-reviewed failure report remains untested; authorized synthetic GitHub delivery/aggregation is complete in 1.0.0. Private reports are never submitted as test fixtures.
 
 The first candidate intentionally wraps or flags imported long cues when trustworthy internal speech boundaries are unavailable. It does not invent timing merely to meet line-length targets. Save and review outputs before replacing subtitles in a media library.
+
+### Caption preflight
+
+After formatting, review the first warning times and the local report. Length
+counts visible graphemes, including one space per line break. SRT overlaps flag
+both cues. ASS layers can intentionally overlap. These checks never rewrite
+text, fit playback to a specific screen, or establish translation accuracy.
+Run `npm test` for synthetic paired English and Spanish examples. Run the
+[shared bilingual speech check](../shared/dust-wave-platform/tools/common-voice/README.md)
+from the Platform checkout to evaluate speech separately. Keep recordings local.

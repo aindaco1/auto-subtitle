@@ -1,8 +1,8 @@
 import { visibleText } from './subtitles.mjs';
 import { groupTimedWords, DEFAULT_TIMED_WORD_GROUPING_POLICY } from '../shared/dust-wave-platform/packages/timed-text/src/word-grouping.js';
 
-const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-export const length = text => [...segmenter.segment(text)].length;
+import { characterCount as length, inspectCaptions } from '../shared/dust-wave-platform/packages/timed-text/src/caption-metrics.js';
+export { length };
 export const protectedText = (text, format) => format === 'ass' ? /\{[^}]*\}|\\[nh]/.test(text) : /<[^>]*>/.test(text);
 export function wrapOptions(text, limit = 42, maximumOptions = 12) {
   // Keep speaker turns, lyrics, markup and unspaced scripts intact. Report instead of guessing.
@@ -51,20 +51,27 @@ export function cleanCues(input, { format='srt', language='auto', cleanup=true, 
   }
   const cps = language === 'en' ? 20 : 17, gap = fps>0 ? 2000/fps : 80;
   for (let i=0;i<cues.length;i++) {
-    const c=cues[i], text=visibleText(c.text,format), count=length(text.replace(/\n/g,' '));
+    const c=cues[i];
     if (generated) {
+      const count=length(visibleText(c.text,format).replace(/\n/g,' '));
       const ideal=Math.max(833, count/cps*1000);
       const nextBoundary=(cues[i+1]?.start ?? durationMs+gap)-gap;
       c.end=Math.min(nextBoundary, durationMs, Math.max(c.end,Math.min(c.end+500,c.start+ideal)));
       c.end=Math.max(c.start+1,c.end);
     }
-    const issues=[];
-    if (text.split('\n').length>2 || text.split('\n').some(l=>length(l)>42)) issues.push('Long caption: no reliable word boundary available for further subdivision');
-    if (count/(c.end-c.start)*1000>cps) issues.push(`Reading speed exceeds ${cps} characters/second`);
+  }
+  const measurements = inspectCaptions(cues.map(({start,end,text}) =>
+    ({start,end,text:visibleText(text,format)})), durationMs);
+  for (const [i, m] of measurements.entries()) {
+    const c=cues[i], issues=[];
+    if (m.lines>2 || m.longestLine>42) issues.push('Long caption: no reliable word boundary available for further subdivision');
+    if (m.charactersPerSecond>cps) issues.push(`Reading speed exceeds ${cps} characters/second`);
     if (c.end-c.start<833) issues.push('Short display duration');
     if (c.end-c.start>7000 && !c.continuous) issues.push('Long display duration');
-    if (c.start<0||c.end>durationMs) issues.push('Outside video timeline');
-    if (issues.length) warnings.push({id:c.id,issues});
+    if (m.outOfOrder) issues.push('Starts before an earlier caption');
+    if (m.overlaps && format==='srt') issues.push('Overlaps another caption');
+    if (m.outside) issues.push('Outside video timeline');
+    if (issues.length) warnings.push({id:c.id,issues, start:c.start, lines:m.lines, longestLine:m.longestLine, charactersPerSecond:Math.round(m.charactersPerSecond*10)/10});
   }
   return {cues,changes,warnings};
 }

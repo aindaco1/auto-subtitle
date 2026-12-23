@@ -2,6 +2,7 @@
 
 A small local subtitle app for Apple Silicon, targeting macOS 15 or later. Drop a video and an SRT or ASS file, then choose **Align subtitles**. Switch to **Generate subtitles** to create captions from the audio.
 
+- Review warning times after processing. Open the local report for long lines, fast reading, overlapping SRT cues and captions outside the video.
 - Align detects uniform offsets and timing-rate differences, including 25↔30 conversions, before attempting detailed speech-activity alignment. Translated subtitles work without a speech model.
 - Wording stays unchanged by default. **Improve accuracy** offers conservative audio-supported spelling corrections for subtitles in the spoken language, with additional context and local dictionary checks. It is disabled for known translations.
 - **Clean up formatting** wraps long lines, combines exact continuous duplicates, and reports reading-speed problems. Turn it off to preserve imported cue structure. On macOS 26+ with Apple Intelligence available, English and Spanish captions get phrase-aware line breaks. Other systems retain standard wrapping. Existing ASS presentation is retained where the output format supports it.
