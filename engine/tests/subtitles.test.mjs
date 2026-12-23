@@ -124,3 +124,23 @@ test('SRT-to-ASS conversion never silently rewrites literal punctuation',()=>{
   const doc=parseSubtitle(srt('Literal {braces}'));
   assert.throws(()=>renderSubtitle(doc,doc.cues,'ass'),/preserve the wording/);
 });
+
+test('Bilingual preflight preserves subtitle text and reports the final visible metrics',()=>{
+  const english='We will meet behind the theater.';
+  const spanish='Nos reuniremos detrás de la puerta principal del teatro.';
+  const doc=parseSubtitle(srt('<i>'+spanish+'</i>'));
+  const opts={cleanup:false,language:'es',durationMs:3400};
+  const result=cleanCues(doc.cues,opts);
+  const warning=result.warnings[0];
+  assert.equal(warning.longestLine,spanish.length);
+  assert.equal(warning.start,1230);
+  assert.ok(warning.charactersPerSecond>17);
+  assert.ok(warning.issues.includes('Outside video timeline'));
+  assert.equal(renderSubtitle(doc,result.cues),srt('<i>'+spanish+'</i>'));
+  assert.deepEqual(cleanCues(parseSubtitle(srt(english)).cues,{language:'en'}).warnings,[]);
+});
+test('SRT review flags both overlapping captions but permits layered ASS',()=>{
+  const cues=[{start:0,end:2000,text:'Hola',id:'a'}, {start:1500,end:3200,text:'Mundo',id:'b'}];
+  assert.equal(cleanCues(cues).warnings.filter(w=>w.issues.includes('Overlaps another caption')).length,2);
+  assert.deepEqual(cleanCues(cues,{format:'ass'}).warnings,[]);
+});

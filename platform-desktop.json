@@ -1,9 +1,9 @@
 {
-  "commit": "57cc033e248f92835c4c5ee29c823cadbb5050a2",
+  "commit": "cee216f5cc08c59951a36a7ec1c6b26411f2f850",
   "packages": {
-    "test-core": "0.4.0",
-    "desktop-core": "0.2.0",
-    "timed-text": "0.11.2",
+    "test-core": "0.9.0",
+    "desktop-core": "0.3.1",
+    "timed-text": "0.12.0",
     "node-core": "0.1.0"
   },
   "desktopVersion": "0.3.0",

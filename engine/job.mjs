@@ -26,6 +26,8 @@ export async function validateRequest(request) {
   if(request.translated&&request.improve)throw new Error('Translated subtitles support timing and formatting. Turn off Improve accuracy to preserve the translation.');
 }
 
+const stamp=ms=>`${Math.floor(ms/3600000).toString().padStart(2,'0')}:${Math.floor(ms/60000)%60<10?'0':''}${Math.floor(ms/60000)%60}:${Math.floor(ms/1000)%60<10?'0':''}${Math.floor(ms/1000)%60}`;
+
 export function applyTiming(cues,evidence,durationMs) {
   const changes=[],unresolved=[];
   const transformed=cues.map(c=>{
@@ -109,7 +111,6 @@ export async function runJob(request) {
       }
       if(language==='und')notices.push('The spoken language could not be established. Check playback; automatic language repair was skipped.');
       if(languageRepair.unresolved.length) {
-        const stamp=ms=>`${Math.floor(ms/3600000).toString().padStart(2,'0')}:${Math.floor(ms/60000)%60<10?'0':''}${Math.floor(ms/60000)%60}:${Math.floor(ms/1000)%60<10?'0':''}${Math.floor(ms/1000)%60}`;
         notices.push(`${languageRepair.unresolved.length} captions need a language review, starting at ${languageRepair.unresolved.slice(0,3).map(c=>stamp(c.start)).join(', ')}. Their wording was preserved; see the local report.`);
       }
     }
@@ -119,6 +120,10 @@ export async function runJob(request) {
     quality.cues=formatting.cues;
     quality.warnings=cleanCues(quality.cues,{format:doc.format,language,cleanup:false,durationMs:media.durationMs,fps:media.fps}).warnings;
     quality.changes.push(...formatting.proposals.filter(p=>p.before!==p.after).map(p=>({...p,type:'apple-'+p.mode})));
+    if (quality.warnings.length) {
+      const first=quality.warnings.slice(0,3).map(w=>stamp(w.start)).join(', ');
+      notices.push(`Check caption readability or timing at ${first}. See the local report for line lengths, reading speeds and timing issues.`);
+    }
     notices.push(...formatting.notices);
     const text=renderSubtitle(doc,quality.cues,request.format);
     if(doc.format==='ass'&&request.format==='srt')notices.push('SRT cannot carry ASS positioning, animation or styles. Dialogue text and timings were retained.');
