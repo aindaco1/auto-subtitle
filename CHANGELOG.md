@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.7] - 2026-12-23
+
+- Review the first caption warnings by time and inspect line length and reading speed in the local report. Overlapping SRT cues flag both captions. ASS layers can still overlap.
+- Use Platform 0.83.0 caption measurements and keep English and Spanish benchmark recordings outside the app.
+
 ## [1.0.6] - 2026-10-21
 
 - Adopt Platform 0.44.0 Node subprocess lifecycle while retaining the offline environment, JSON progress, bounded output and cancellation. Include the exact helper in the signed app bundle.
