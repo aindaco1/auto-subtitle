@@ -10,6 +10,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   engine:
+    outputs:
+      skip_macos: ${{ steps.scope.outputs.skip }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,6 +19,23 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+          fetch-depth: 2
+      - name: Identify documentation, legacy Python and release assembly changes
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          # HEAD is the tested merge on PRs. A missing parent, multi-commit
+          # push, rewritten history or comparison error keeps the full matrix.
+          if [[ -n "$BASE" && "$BASE" == "$(git rev-parse HEAD^1)" ]] &&
+             git diff --quiet --no-renames --ignore-submodules=none "$BASE" HEAD -- . \
+               ':!docs/**' ':!README.md' ':!CHANGELOG.md' ':!src/**' \
+               ':!tests/**' ':!scripts/assemble-release.py' \
+               ':!scripts/tests/**' ':!requirements-sync.txt' \
+               ':!requirements-sync.lock' ':!setup.py'; then
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Verify shared desktop dependency contract
         run: node shared/dust-wave-platform/scripts/check-desktop-consumer.mjs
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -32,6 +51,8 @@ jobs:
       - run: npm run test:quality
       - run: uv run --no-project --python 3.11 --with pytest --with-requirements requirements-sync.lock python -m pytest -q
   macos:
+    needs: engine
+    if: "!cancelled() && needs.engine.outputs.skip_macos != 'true'"
     name: ${{ matrix.os == 'macos-15' && 'macos' || 'Xcode 27 compatibility' }}
     runs-on: ${{ matrix.os }}
     strategy:
