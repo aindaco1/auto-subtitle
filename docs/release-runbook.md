@@ -19,11 +19,12 @@ The app makes one quiet launch check and retains a top-right button and applicat
 ```sh
 python3 scripts/release.py sign "$HOME/Library/Caches/AutoSubtitleBuild/Auto Subtitle.app"
 python3 scripts/release.py package "$HOME/Library/Caches/AutoSubtitleBuild/Auto Subtitle.app"
-python3 scripts/release.py verify dist/Auto-Subtitle-1.0.2-arm64.dmg
-python3 scripts/release.py appcast dist/Auto-Subtitle-1.0.2-arm64.dmg
+image="dist/Auto-Subtitle-$(node -p "require('./package.json').version")-arm64.dmg"
+python3 scripts/release.py verify "$image"
+python3 scripts/release.py appcast "$image"
 ```
 
-Use the current version in the last two commands. The signer inventories nested Mach-O code, signs it inside-out with hardened runtime, preserves Sparkle Downloader's entitlements, and gives only Node the required JIT entitlement. Do not use `codesign --deep` to sign a release; `--deep` is used only for verification.
+The signer inventories nested Mach-O code, signs it inside-out with hardened runtime, preserves Sparkle Downloader's entitlements, and gives only Node the required JIT entitlement. Do not use `codesign --deep` to sign a release; `--deep` is used only for verification.
 
 The package gate notarizes and staples the app first, then creates a DMG containing only the app and an Applications shortcut, signs/notarizes/staples that DMG, and requires Gatekeeper acceptance. The default uploader follows [Apple's Notary API guide](https://developer.apple.com/documentation/notaryapi/submitting-software-for-notarization-over-the-web) with bounded-retry multipart S3 upload, avoiding observed `notarytool` upload crashes. It retrieves Apple's log even on acceptance and retains it privately. `AUTO_SUBTITLE_NOTARY_TRANSPORT=tool` selects the original local-APFS/relative-path `notarytool` flow derived from CutNotes. If a submit call crashes, inspect Apple's history before retrying: a pending submission may exist even if the client returned no ID. Retain accepted submission evidence separately for the app and DMG. Resume a successfully uploaded pending API request with the same artifact and receipt; do not blindly create duplicate submissions.
 

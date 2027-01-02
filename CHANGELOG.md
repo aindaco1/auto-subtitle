@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.8] - 2027-01-02
+
+- Auto Subtitle now checks the signature on the update list and verifies the disk image before opening it. Use **Check for updates** to install when your subtitle work is finished.
+
 ## [1.0.7] - 2026-12-23
 
 - Review the first caption warnings by time and inspect line length and reading speed in the local report. Overlapping SRT cues flag both captions. ASS layers can still overlap.
