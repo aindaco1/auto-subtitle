@@ -34,6 +34,7 @@ def check_version(app):
     assert re.fullmatch(r'\d+\.\d+\.\d+', version)
     assert data['SUPublicEDKey'] == (ROOT / 'resources/sparkle-public-key.txt').read_text().strip()
     assert data['SUFeedURL'] == 'https://github.com/aindaco1/auto-subtitle/releases/latest/download/appcast.xml'
+    assert data['SURequireSignedFeed'] is True and data['SUVerifyUpdateBeforeExtraction'] is True
     assert data['SUAutomaticallyUpdate'] is False and data['SUEnableSystemProfiling'] is False
     return version
 
@@ -185,7 +186,8 @@ def appcast(image):
             '--download-url-prefix', f'https://github.com/aindaco1/auto-subtitle/releases/download/v{version}/',
             '--link', 'https://github.com/aindaco1/auto-subtitle', '--embed-release-notes', '--maximum-versions', '1',
             '-o', DIST / 'appcast.xml', folder)
-    run(tool.with_name('sign_update'), '--ed-key-file', AUTH / 'auto-subtitle-sparkle-ed25519-private.key', DIST / 'appcast.xml')
+    # generate_appcast signs the feed when the packaged app requires it.
+    run(tool.with_name('sign_update'), '--verify', '--ed-key-file', AUTH / 'auto-subtitle-sparkle-ed25519-private.key', DIST / 'appcast.xml')
     document = ET.parse(DIST / 'appcast.xml')
     enclosure = document.find('./channel/item/enclosure')
     ns = '{http://www.andymatuschak.org/xml-namespaces/sparkle}'
